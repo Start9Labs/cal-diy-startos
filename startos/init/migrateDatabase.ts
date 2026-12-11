@@ -32,8 +32,8 @@ export const migrateDatabase = sdk.setupOnInit(
         },
         ready: {
           display: null,
-          fn: async () =>
-            (await pg.exec(pgIsReady)).exitCode === 0
+          fn: async (signal) =>
+            (await pg.exec(pgIsReady, { abort: signal })).exitCode === 0
               ? { result: 'success', message: null }
               : { result: 'starting', message: null },
         },
