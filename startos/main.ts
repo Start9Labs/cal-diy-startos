@@ -163,8 +163,8 @@ exec crond -f -l 8
       },
       ready: {
         display: i18n('Database'),
-        fn: async () => {
-          const { exitCode } = await pgSub.exec(pgIsReady)
+        fn: async (signal) => {
+          const { exitCode } = await pgSub.exec(pgIsReady, { abort: signal })
           return exitCode === 0
             ? { result: 'success', message: i18n('PostgreSQL is ready') }
             : {
@@ -219,8 +219,11 @@ exec crond -f -l 8
       ready: {
         display: i18n('Web Interface'),
         gracePeriod: 300000,
-        fn: async () => {
-          const ps = String((await appSub.exec(['ps', '-eo', 'args'])).stdout)
+        fn: async (signal) => {
+          const ps = String(
+            (await appSub.exec(['ps', '-eo', 'args'], { abort: signal }))
+              .stdout,
+          )
           if (ps.includes('replace-placeholder.sh'))
             return {
               result: 'starting',
@@ -236,6 +239,7 @@ exec crond -f -l 8
             `http://127.0.0.1:${uiPort}/api/version`,
             {
               timeout: 5000,
+              signal,
               successMessage: i18n('Cal.diy is ready'),
               errorMessage: i18n('Cal.diy is not ready'),
             },
